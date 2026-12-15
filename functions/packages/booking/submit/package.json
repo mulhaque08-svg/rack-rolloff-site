@@ -1,0 +1,8 @@
+{
+  "name": "rackrolloff-booking-submit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rack Roll Off paid-booking email endpoint (DigitalOcean Functions)",
+  "main": "index.js",
+  "dependencies": { "nodemailer": "^6.9.14" }
+}

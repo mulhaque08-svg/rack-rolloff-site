@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Online | Rack Roll Off</title>
+<meta name="description" content="Book your roll-off dumpster online. Check your ZIP first, then enter delivery details. Flat 7-day base rates, itemized total, RACK25 saves $25.">
+<link rel="canonical" href="https://www.rackrolloff.com/book.html">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rack Roll Off">
+<meta property="og:title" content="Book Online | Rack Roll Off">
+<meta property="og:description" content="Book your roll-off dumpster online. Check your ZIP first, then enter delivery details. Flat 7-day base rates, itemized total, RACK25 saves $25.">
+<meta property="og:url" content="https://www.rackrolloff.com/book.html">
+<meta property="og:image" content="https://www.rackrolloff.com/assets/hero_delivery.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="promo-bar">Special Offer: Save <strong>$25 OFF</strong> your dumpster order — use code <strong>RACK25</strong> at online checkout. <a href="book.html">Book Online</a></div>
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="brand-mark">RACK</span><span class="brand-sub">ROLL OFF</span></a>
+  <nav class="main-nav" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="sizes.html">Dumpster Sizes</a>
+    <a href="service-areas.html">Service Areas</a>
+    <a href="rules.html">What's Allowed</a>
+    <a href="contact.html">Contact</a>
+    <a class="btn btn-primary btn-sm" href="book.html">Book Online</a>
+  </nav>
+</header>
+
+<main>
+<section class="page-hero"><h1>Book Your Dumpster Online</h1>
+<p>Step 1: check your ZIP. Step 2: delivery details. Step 3: pay online securely with PayPal, debit/credit card, Venmo or Pay Later. Your total is itemized before you pay.</p></section>
+<section class="section booking">
+  <div class="booking-main">
+    <form class="zip-check" data-zip-check data-zip-gate>
+      <label for="zip-book">Step 1 — Delivery ZIP code</label>
+      <div class="zip-row">
+        <input id="zip-book" name="zip" inputmode="numeric" maxlength="5" placeholder="Enter ZIP code" autocomplete="postal-code" required>
+        <button class="btn btn-dark" type="submit">Check Availability</button>
+      </div>
+      <p class="zip-result" data-zip-result aria-live="polite"></p>
+    </form>
+
+    <form id="booking-form" hidden novalidate>
+      <h2>Step 2 — Delivery Details</h2>
+      <div class="form-grid">
+        <label>Container size
+          <select id="bk-size" required>
+            <option value="11">11 Yard — $399 / 7 days (12 × 7 × 4 ft)</option>
+            <option value="20">20 Yard — $499 / 7 days (16 × 7 × 5 ft)</option>
+            <option value="25">25 Yard — $599 / 7 days (16 × 7 × 6 ft)</option>
+            <option value="40">40 Yard — $699 / 7 days (22 × 8 × 8 ft)</option>
+          </select></label>
+        <label>Waste type
+          <select id="bk-waste" required>
+            <option value="general">General / Household Debris</option>
+            <option value="construction">Construction &amp; Demolition (+15%)</option>
+            <option value="concrete">Concrete / Brick / Asphalt (+20%)</option>
+            <option value="yard">Yard Waste (-10%)</option>
+          </select></label>
+        <label>Rental length
+          <select id="bk-days">
+            <option value="0">7 days (included)</option>
+            <option value="1">8 days (+1 day, +$15)</option>
+            <option value="3">10 days (+3 days, +$45)</option>
+            <option value="7">14 days (+7 days, +$105)</option>
+            <option value="14">21 days (+14 days, +$210)</option>
+          </select></label>
+        <label>Promo code (optional)
+          <input id="bk-promo" placeholder="RACK25" autocomplete="off"></label>
+        <label class="wide">Street address
+          <input id="bk-street" required autocomplete="street-address" placeholder="123 Main St"></label>
+        <label>Unit / Apt (optional)
+          <input id="bk-unit" autocomplete="address-line2" placeholder="Suite, unit, lot"></label>
+        <label>City
+          <select id="bk-city" required>
+            <option value="" selected>Select your city</option>
+            <option value="Houston">Houston, TX</option>
+            <option value="Pasadena">Pasadena, TX</option>
+            <option value="Baytown">Baytown, TX</option>
+            <option value="Spring">Spring, TX</option>
+            <option value="Katy">Katy, TX</option>
+            <option value="Sugar Land">Sugar Land, TX</option>
+            <option value="Cypress">Cypress, TX</option>
+            <option value="Conroe">Conroe, TX</option>
+            <option value="The Woodlands">The Woodlands, TX</option>
+            <option value="Tomball">Tomball, TX</option>
+          </select></label>
+        <label>ZIP code
+          <input id="bk-zip" inputmode="numeric" maxlength="5" required autocomplete="postal-code"></label>
+        <label class="wide">Placement instructions
+          <textarea id="bk-placement" rows="3" placeholder="e.g. Driveway, right side, doors facing street. Gate code if any."></textarea></label>
+        <label>Delivery-day contact name
+          <input id="bk-name" required autocomplete="name"></label>
+        <label>Delivery-day contact phone
+          <input id="bk-phone" type="tel" required autocomplete="tel" placeholder="832-555-0100"></label>
+        <label>Email for confirmation
+          <input id="bk-email" type="email" required autocomplete="email"></label>
+        <label>Preferred delivery date
+          <input id="bk-date" type="date"></label>
+      </div>
+      <p class="form-error" id="bk-error" aria-live="polite"></p>
+      <button class="btn btn-primary btn-lg" type="submit">Continue to Secure Payment</button>
+      <p class="note">Bookings are online only. Phone 832-510-8005 is for information only.</p>
+    </form>
+    <div id="payment-step" hidden>
+      <h2>Step 3 — Pay Online</h2>
+      <p>Pay securely with <strong>PayPal</strong>, <strong>debit or credit card</strong>, <strong>Venmo</strong> or <strong>Pay Later</strong>. Your booking is confirmed only after payment succeeds. Card details are entered on PayPal's secure checkout — never on this website.</p>
+      <p class="payment-total">Amount due today: <strong id="payment-amount"></strong></p>
+      <div id="paypal-button-container" style="max-width:480px;margin:0 auto;min-height:120px"></div>
+      <p class="form-error" id="payment-message" aria-live="polite"></p>
+      <p class="note">Bookings and payments are online only. Phone 832-510-8005 is for information only.</p>
+    </div>
+    <div id="booking-success" hidden>
+      <h2>Booking request received</h2>
+      <p id="booking-success-text"></p>
+    </div>
+  </div>
+  <aside class="summary" aria-label="Order summary">
+    <h2>Order Summary</h2>
+    <dl id="summary-lines"></dl>
+    <p class="summary-total">Total: <strong id="summary-total">$0</strong></p>
+    <p class="note">7-day base rate, waste-category adjustment, extra days at $15/day and promo are itemized above. No hidden fees.</p>
+  </aside>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <div class="brand brand-light"><span class="brand-mark">RACK</span><span class="brand-sub">ROLL OFF</span></div>
+      <p>Same-day roll-off dumpster rental for Houston-area contractors and homeowners. Flat 7-day base rates, clearly itemized before you book online.</p>
+    </div>
+    <div>
+      <h3>Navigation</h3>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="sizes.html">Dumpster Sizes &amp; Prices</a></li>
+        <li><a href="service-areas.html">Service Areas</a></li>
+        <li><a href="rules.html">What's Allowed</a></li>
+        <li><a href="book.html">Book Online</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Service Areas</h3>
+      <ul>
+        <li><a href="cities/houston.html">Houston, TX</a></li>
+        <li><a href="cities/pasadena.html">Pasadena, TX</a></li>
+        <li><a href="cities/baytown.html">Baytown, TX</a></li>
+        <li><a href="cities/spring.html">Spring, TX</a></li>
+        <li><a href="cities/katy.html">Katy, TX</a></li>
+        <li><a href="cities/sugar-land.html">Sugar Land, TX</a></li>
+        <li><a href="cities/cypress.html">Cypress, TX</a></li>
+        <li><a href="cities/conroe.html">Conroe, TX</a></li>
+        <li><a href="cities/the-woodlands.html">The Woodlands, TX</a></li>
+        <li><a href="cities/tomball.html">Tomball, TX</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Contact Info</h3>
+      <p>Phone (information only): <a href="tel:+18325108005">832-510-8005</a><br>
+      Email: <a href="mailto:info@rackrolloff.com">info@rackrolloff.com</a><br>
+      Address: 27128 Hanna Road, Conroe, TX 77385</p>
+      <p>Bookings are completed online only.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Rack Roll Off LLC. All rights reserved.</div>
+</footer>
+<script src="js/config.js"></script>
+<script src="js/service-zips.js"></script>
+<script src="js/app.js"></script>
+<script src="https://www.paypal.com/sdk/js?client-id=BAAoitS4eO_jGhNjOVdLMafcWrAzWdNzvGzvwJUIicZ2wW4S_clJNKzS_fHv-30ZCI-l31s60eTLPUZMq0&currency=USD&enable-funding=venmo,paylater"></script>
+<script src="js/animations.js"></script>
+</body>
+</html>

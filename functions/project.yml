@@ -1,0 +1,9 @@
+# DigitalOcean Functions project — lives in repo at /functions (source_dir)
+packages:
+  - name: booking
+    functions:
+      - name: submit
+        runtime: nodejs:default
+        web: true
+        limits:
+          timeout: 30000

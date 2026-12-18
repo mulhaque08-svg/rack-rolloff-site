@@ -19,9 +19,11 @@ function passwordOk(given, expected){
   return crypto.timingSafeEqual(a,b);
 }
 function headers(env){
-  return {"apikey":env.SUPABASE_SERVICE_KEY,
-    "Authorization":"Bearer "+env.SUPABASE_SERVICE_KEY,
-    "Content-Type":"application/json"};
+  const h={"apikey":env.SUPABASE_SERVICE_KEY,"Content-Type":"application/json"};
+  // Legacy service_role JWTs need Bearer; new sb_secret_ keys use apikey only.
+  if(!String(env.SUPABASE_SERVICE_KEY).startsWith("sb_"))
+    h["Authorization"]="Bearer "+env.SUPABASE_SERVICE_KEY;
+  return h;
 }
 function base(env){return env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/bookings";}
 async function handleAdmin(payload, env, givenPassword){

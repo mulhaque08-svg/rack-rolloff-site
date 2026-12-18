@@ -66,9 +66,11 @@ function makeTransport(env){
     auth:{user:env.SMTP_USER, pass:env.SMTP_APP_PASSWORD}});
 }
 function supabaseHeaders(env){
-  return {"apikey":env.SUPABASE_SERVICE_KEY,
-    "Authorization":"Bearer "+env.SUPABASE_SERVICE_KEY,
-    "Content-Type":"application/json"};
+  const h={"apikey":env.SUPABASE_SERVICE_KEY,"Content-Type":"application/json"};
+  // Legacy service_role JWTs need Bearer; new sb_secret_ keys use apikey only.
+  if(!String(env.SUPABASE_SERVICE_KEY).startsWith("sb_"))
+    h["Authorization"]="Bearer "+env.SUPABASE_SERVICE_KEY;
+  return h;
 }
 async function insertOrder(payload, env){
   const doFetch=fetchImpl||fetch;

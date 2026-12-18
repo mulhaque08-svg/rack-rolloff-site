@@ -1,8 +1,18 @@
-# DigitalOcean Functions project — lives in repo at /functions (source_dir)
+# DigitalOcean Functions project — replaces /functions/project.yml at deploy.
+# Routes (app component route /api):
+#   POST /api/booking/submit   packages/booking/submit
+#   POST /api/admin/orders     packages/admin/orders
 packages:
   - name: booking
     functions:
       - name: submit
+        runtime: nodejs:default
+        web: true
+        limits:
+          timeout: 30000
+  - name: admin
+    functions:
+      - name: orders
         runtime: nodejs:default
         web: true
         limits:

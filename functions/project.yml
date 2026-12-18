@@ -1,9 +1,13 @@
-# DigitalOcean Functions project — replaces /functions/project.yml at deploy.
-# Routes (app component route /api):
-#   POST /api/booking/submit   packages/booking/submit
-#   POST /api/admin/orders     packages/admin/orders
 packages:
   - name: booking
+    environment:
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_APP_PASSWORD: ${SMTP_APP_PASSWORD}
+      BOOKING_TO_EMAIL: ${BOOKING_TO_EMAIL}
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY}
     functions:
       - name: submit
         runtime: nodejs:default
@@ -11,6 +15,10 @@ packages:
         limits:
           timeout: 30000
   - name: admin
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY}
     functions:
       - name: orders
         runtime: nodejs:default

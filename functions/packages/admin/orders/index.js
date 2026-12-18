@@ -19,13 +19,16 @@ function passwordOk(given, expected){
   return crypto.timingSafeEqual(a,b);
 }
 function headers(env){
-  const h={"apikey":env.SUPABASE_SERVICE_KEY,"Content-Type":"application/json"};
+  const h={"apikey":String(env.SUPABASE_SERVICE_KEY).trim(),"Content-Type":"application/json"};
   // Legacy service_role JWTs need Bearer; new sb_secret_ keys use apikey only.
   if(!String(env.SUPABASE_SERVICE_KEY).startsWith("sb_"))
     h["Authorization"]="Bearer "+env.SUPABASE_SERVICE_KEY;
   return h;
 }
-function base(env){return env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/bookings";}
+function clean(v){return String(v||"").trim().replace(/^["']|["']$/g,"");}
+function base(env){return clean(env.SUPABASE_URL).replace(/\/$/,"")+"/rest/v1/bookings";}
+async function readJson(res){if(typeof res.text!=="function"){const j=await res.json();return{json:j,text:JSON.stringify(j)};}
+  const t=await res.text();try{return{json:JSON.parse(t),text:t};}catch(e){return{json:null,text:t};}}
 async function handleAdmin(payload, env, givenPassword){
   if(!env.ADMIN_PASSWORD||!env.SUPABASE_URL||!env.SUPABASE_SERVICE_KEY)
     return{statusCode:500,body:{error:"admin is not configured"}};
@@ -36,8 +39,10 @@ async function handleAdmin(payload, env, givenPassword){
   if(action==="list"){
     const res=await doFetch(base(env)+"?select=*&order=created_at.desc&limit=500",
       {headers:headers(env)});
-    if(!res.ok)return{statusCode:502,body:{error:"could not load orders"}};
-    return{statusCode:200,body:{ok:true,orders:await res.json()}};
+    const out=await readJson(res);
+    if(!res.ok||!out.json)return{statusCode:502,body:{error:"could not load orders (upstream "+res.status+": "+
+      out.text.replace(/\s+/g," ").slice(0,160)+")"}};
+    return{statusCode:200,body:{ok:true,orders:out.json}};
   }
   if(action==="updateStatus"){
     const id=String(payload.id||"");
@@ -49,8 +54,9 @@ async function handleAdmin(payload, env, givenPassword){
       method:"PATCH",
       headers:Object.assign(headers(env),{"Prefer":"return=representation"}),
       body:JSON.stringify({status:payload.status})});
-    if(!res.ok)return{statusCode:502,body:{error:"could not update status"}};
-    const rows=await res.json();
+    const out=await readJson(res);
+    if(!res.ok||!out.json)return{statusCode:502,body:{error:"could not update status (upstream "+res.status+")"}};
+    const rows=out.json;
     if(!Array.isArray(rows)||!rows.length)
       return{statusCode:404,body:{error:"order not found"}};
     return{statusCode:200,body:{ok:true,order:rows[0]}};

@@ -21,17 +21,10 @@
     var base = size.price;
     var wasteAdj = Math.round(base * waste.pct / 100);
     var ext = extraDays * cfg.extensionRatePerDay;
-    var entered = String(promoCode || "").trim().toUpperCase();
-    var promo = (entered === cfg.promo.code) ? cfg.promo.amount : 0;
+    var promo = (String(promoCode || "").trim().toUpperCase() === cfg.promo.code) ? cfg.promo.amount : 0;
     var total = base + wasteAdj + ext - promo;
-    // TEMPORARY launch test: exact $1 only for 11yd/general/7-day, nothing else.
-    if (cfg.testPromo && entered === cfg.testPromo.code &&
-        String(sizeId) === "11" && wasteId === "general" && extraDays === 0) {
-      promo = total - 1;
-      total = 1;
-    }
     return { size: size, waste: waste, base: base, wasteAdj: wasteAdj, extraDays: extraDays,
-             extension: ext, promo: promo, promoCode: entered, total: total };
+             extension: ext, promo: promo, total: total };
   }
 
   // Exposed for automated tests (Node) and debugging.
@@ -95,7 +88,7 @@
       ["Waste: " + t.waste.label, (t.wasteAdj === 0 ? "Included" : (t.wasteAdj > 0 ? "+" : "-") + money(Math.abs(t.wasteAdj)))]
     ];
     if (t.extension) rows.push(["Extra days (" + t.extraDays + " × $" + cfg.extensionRatePerDay + ")", "+" + money(t.extension)]);
-    if (t.promo) rows.push(["Promo " + t.promoCode, "-" + money(t.promo)]);
+    if (t.promo) rows.push(["Promo " + cfg.promo.code, "-" + money(t.promo)]);
     lines.innerHTML = rows.map(function (r) {
       return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>";
     }).join("");

@@ -24,11 +24,11 @@
     var entered = String(promoCode || "").trim().toUpperCase();
     var promo = (entered === cfg.promo.code) ? cfg.promo.amount : 0;
     var total = base + wasteAdj + ext - promo;
-    // TEMPORARY launch test: exact $1 only for 11yd/general/7-day, nothing else.
+    // TEMPORARY launch test: exact $0 only for 11yd/general/7-day, nothing else.
     if (cfg.testPromo && entered === cfg.testPromo.code &&
         String(sizeId) === "11" && wasteId === "general" && extraDays === 0) {
-      promo = total - 1;
-      total = 1;
+      promo = total;
+      total = 0;
     }
     return { size: size, waste: waste, base: base, wasteAdj: wasteAdj, extraDays: extraDays,
              extension: ext, promo: promo, promoCode: entered, total: total };
@@ -162,6 +162,39 @@
       step.hidden = false;
       document.getElementById("payment-amount").textContent = money(currentBooking().total);
       step.scrollIntoView({ behavior: "smooth" });
+      if (currentBooking().total === 0) {
+        var c = document.getElementById("paypal-button-container");
+        c.innerHTML = "";
+        var btn = document.createElement("button");
+        btn.type = "button"; btn.className = "btn btn-primary";
+        btn.textContent = "Place $0 Test Order";
+        btn.onclick = function () {
+          btn.disabled = true; btn.textContent = "Submitting test order...";
+          var finalPayload = Object.assign({}, payload, {
+            total: 0, paymentStatus: "paid", paymentMethod: "TEST $0",
+            paypalOrderId: "TEST-" + Date.now(), paypalPayer: "TEST"
+          });
+          fetch(cfg.BOOKING_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(finalPayload) })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+            .then(function (res) {
+              if (!res.ok) throw new Error((res.body && res.body.error) || "submit failed");
+              bookingForm.hidden = true; step.hidden = true;
+              var box = document.getElementById("booking-success");
+              box.hidden = false;
+              document.querySelector("#booking-success h2").textContent = "Test order submitted";
+              document.getElementById("booking-success-text").textContent =
+                "TEST order " + finalPayload.paypalOrderId + " submitted. Check admin panel and email.";
+              box.scrollIntoView({ behavior: "smooth" });
+            })
+            .catch(function (e) {
+              btn.disabled = false; btn.textContent = "Place $0 Test Order";
+              msg.textContent = "Test order failed: " + e.message;
+            });
+        };
+        c.appendChild(btn);
+        return;
+      }
       if (paypalRendered) return;
       if (!window.paypal || !window.paypal.Buttons) {
         msg.textContent = "Online payment is temporarily unavailable. Please refresh and try again in a few minutes. For information only, call " + cfg.phone + ".";

@@ -31,8 +31,7 @@ function validate(p){
   if(!CITIES.includes(p.city))errors.push("city is not a service city");
   if(!/^\d{5}$/.test(String(p.zip)))errors.push("zip must be 5 digits");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(p.email)))errors.push("email is invalid");
-  if(!(Number(p.total)>=0)||Number(p.total)>10000)errors.push("total is invalid");
-  if(Number(p.total)===0&&p.paymentMethod!=="TEST $0")errors.push("zero total is test only");
+  if(!(Number(p.total)>0)||Number(p.total)>10000)errors.push("total is invalid");
   if(!(Number(p.rentalDays)>=7)||Number(p.rentalDays)>90)errors.push("rentalDays is invalid");
   if(p.paymentStatus!=="paid")errors.push("paymentStatus must be paid");
   if(!/^[A-Za-z0-9-]{6,64}$/.test(String(p.paypalOrderId)))errors.push("paypalOrderId is invalid");

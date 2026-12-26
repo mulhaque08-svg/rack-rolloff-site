@@ -166,6 +166,7 @@
                zip: document.getElementById("bk-zip").value.trim() };
     }
     function showPaymentStep(payload) {
+      if (typeof fbq === "function") fbq("track", "InitiateCheckout", { value: (payload && payload.total) || 0, currency: "USD" });
       var step = document.getElementById("payment-step");
       var msg = document.getElementById("payment-message");
       step.hidden = false;
@@ -199,8 +200,10 @@
             var finalPayload = Object.assign({}, payload, {
               total: b.total, paymentStatus: "paid", paymentMethod: "PayPal",
               paypalOrderId: details.id, paypalPayer: payer
+            
             });
             function done() {
+              if (typeof fbq === "function") fbq("track", "Purchase", { value: finalPayload.total, currency: "USD" });
               bookingForm.hidden = true;
               document.getElementById("payment-step").hidden = true;
               var box = document.getElementById("booking-success");

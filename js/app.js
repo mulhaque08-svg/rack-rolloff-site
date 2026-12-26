@@ -125,6 +125,22 @@
         var el = document.getElementById(required[i]);
         if (!el.value.trim()) { err.textContent = "Please complete all required delivery fields."; el.focus(); return; }
       }
+      var deliveryDate = document.getElementById("bk-date").value;
+      // Add "2026-12-25" and/or "2027-01-01" here only if holiday delivery is closed.
+      var blockedDeliveryDates = [];
+      var todayChicago = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
+      if (!deliveryDate) {
+        err.textContent = "Please choose a delivery date.";
+        document.getElementById("bk-date").focus(); return;
+      }
+      if (deliveryDate < todayChicago) {
+        err.textContent = "Please choose today or a future delivery date.";
+        document.getElementById("bk-date").focus(); return;
+      }
+      if (blockedDeliveryDates.indexOf(deliveryDate) !== -1) {
+        err.textContent = "Delivery is not available on that date. Please choose another day.";
+        document.getElementById("bk-date").focus(); return;
+      }
       err.textContent = "";
       var t = updateSummary();
       var payload = {
@@ -137,7 +153,7 @@
         contactName: document.getElementById("bk-name").value,
         contactPhone: document.getElementById("bk-phone").value,
         email: document.getElementById("bk-email").value,
-        deliveryDate: document.getElementById("bk-date").value
+        deliveryDate: deliveryDate
       };
       showPaymentStep(payload);
     });

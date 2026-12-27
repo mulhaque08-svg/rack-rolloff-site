@@ -31,6 +31,23 @@
   .row{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:14px}
   .row>div{flex:1;min-width:200px}
   .muted{color:#cfe2ff;font-size:13px}
+
+  .tabs{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .tabs button{width:auto;margin:0;background:#12325e}
+  .tabs button.active{background:linear-gradient(135deg,#1e6fd9,#0b3d91);outline:2px solid #4da3ff}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+  .kpi{background:#f4f8ff;border:1px solid #dbeafe;border-radius:10px;padding:14px}
+  .kpi .v{font-size:24px;font-weight:800;color:#0b3d91}
+  .kpi .l{font-size:12px;font-weight:700;color:#444;text-transform:uppercase;letter-spacing:.04em;margin-top:4px}
+  .perfGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:16px}
+  .perfGrid h3{margin-bottom:8px;color:#0b3d91}
+  .chart{display:flex;align-items:flex-end;gap:4px;height:150px;border-bottom:2px solid #0b3d91;margin-top:14px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+  .bar i{display:block;width:100%;background:linear-gradient(180deg,#4da3ff,#0b3d91);border-radius:4px 4px 0 0;min-height:2px}
+  .bar b{font-size:11px;color:#0b3d91}
+  .bar span{font-size:10px;color:#555;white-space:nowrap;transform:rotate(-45deg);transform-origin:top left;margin-top:14px}
+  .note{font-size:13px;color:#444;margin-top:10px}
+  .warn{color:#b00020;font-weight:700}
   @media(max-width:700px){th:nth-child(4),td:nth-child(4){display:none}}
 </style>
 </head>
@@ -52,6 +69,11 @@
   </div>
 
   <div id="panel" style="display:none">
+    <div class="tabs">
+      <button class="small active" id="tabOrders">Orders</button>
+      <button class="small" id="tabPerf">Performance</button>
+    </div>
+    <div id="ordersView">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
         <h2>All Orders</h2>
@@ -84,6 +106,17 @@
       </div>
       <div class="err" id="detailErr"></div>
     </div>
+
+    </div>
+    <div id="perfView" style="display:none">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <h2>Performance</h2>
+          <button class="small" id="perfBackBtn">&#8592; Back to Orders</button>
+        </div>
+        <div id="perfBody"></div>
+      </div>
+    </div>
   </div>
 </div>
 <script>
@@ -109,6 +142,92 @@ function renderList(){
   Array.prototype.forEach.call(document.querySelectorAll("tr.order"),function(tr){
     tr.onclick=function(){showDetail(orders[Number(tr.dataset.i)]);};});
 }
+
+function isTestOrder(o){return /\btest\b/i.test(String(o.contact_name||""));}
+function money(n){return "$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function computeStats(list,now){
+  now=now||new Date();
+  var real=list.filter(function(o){return !isTestOrder(o);});
+  var paid=real.filter(function(o){return o.status!=="Cancelled";});
+  function sum(a){return a.reduce(function(s,o){return s+(Number(o.total)||0);},0);}
+  function since(days){var t=now.getTime()-days*86400000;
+    return real.filter(function(o){var d=Date.parse(o.created_at);return !isNaN(d)&&d>=t;});}
+  var last7=since(7),last30=since(30);
+  var revenue=sum(paid);
+  var byStatus={},bySize={},byCity={};
+  real.forEach(function(o){byStatus[o.status||"Unknown"]=(byStatus[o.status||"Unknown"]||0)+1;});
+  paid.forEach(function(o){
+    var m=String(o.size||"").match(/\d+/),size=m?m[0]+" Yard":"Other";
+    bySize[size]=bySize[size]||{count:0,revenue:0};bySize[size].count++;bySize[size].revenue+=Number(o.total)||0;
+    var city=String(o.city||"").trim()||"Unknown";
+    byCity[city]=byCity[city]||{count:0,revenue:0};byCity[city].count++;byCity[city].revenue+=Number(o.total)||0;
+  });
+  var days=[];
+  for(var i=13;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);
+    var key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    days.push({date:key,label:(d.getMonth()+1)+"/"+d.getDate(),
+      count:real.filter(function(o){return String(o.created_at||"").slice(0,10)===key;}).length});}
+  var emailNotSent=real.filter(function(o){return !o.email_sent;});
+  return {totalOrders:real.length,testExcluded:list.length-real.length,revenue:revenue,
+    avgOrder:paid.length?revenue/paid.length:0,paidCount:paid.length,
+    last7:last7.length,last30:last30.length,
+    revenue30:sum(last30.filter(function(o){return o.status!=="Cancelled";})),
+    byStatus:byStatus,bySize:bySize,byCity:byCity,days:days,
+    emailSent:real.length-emailNotSent.length,emailNotSent:emailNotSent};
+}
+function breakdownTable(title,obj,withRevenue){
+  var keys=Object.keys(obj).sort(function(a,b){
+    var va=withRevenue?obj[a].count:obj[a],vb=withRevenue?obj[b].count:obj[b];return vb-va;});
+  if(!keys.length)return "<div><h3>"+esc(title)+"</h3><p class='note'>No data yet.</p></div>";
+  var rows=keys.map(function(k){
+    return "<tr><td>"+esc(k)+"</td><td>"+(withRevenue?obj[k].count:obj[k])+"</td>"+
+      (withRevenue?"<td>"+money(obj[k].revenue)+"</td>":"")+"</tr>";}).join("");
+  return "<div><h3>"+esc(title)+"</h3><table><thead><tr><th>"+esc(title.split(" ")[1]||"")+
+    "</th><th>Orders</th>"+(withRevenue?"<th>Revenue</th>":"")+"</tr></thead><tbody>"+rows+"</tbody></table></div>";
+}
+function renderPerformance(){
+  var s=computeStats(orders,new Date());
+  var maxDay=Math.max.apply(null,s.days.map(function(d){return d.count;}).concat([1]));
+  var chart=s.days.map(function(d){
+    return '<div class="bar"><b>'+d.count+'</b><i style="height:'+Math.round(d.count/maxDay*100)+'%"></i><span>'+esc(d.label)+"</span></div>";
+  }).join("");
+  var topCities={};Object.keys(s.byCity).sort(function(a,b){return s.byCity[b].count-s.byCity[a].count;})
+    .slice(0,5).forEach(function(k){topCities[k]=s.byCity[k];});
+  var kpis=[["Total orders",s.totalOrders],["Total revenue*",money(s.revenue)],
+    ["Average order*",money(s.avgOrder)],["Orders · 7 days",s.last7],
+    ["Orders · 30 days",s.last30],["Revenue · 30 days*",money(s.revenue30)]]
+    .map(function(k){return '<div class="kpi"><div class="v">'+k[1]+'</div><div class="l">'+k[0]+"</div></div>";}).join("");
+  var emailHtml="<div><h3>Email health</h3><p>Sent: <b>"+s.emailSent+"</b> · Not sent: <b>"+
+    s.emailNotSent.length+"</b></p>"+
+    (s.emailNotSent.length?'<p class="warn">Check these orders (email not sent):</p><ul>'+
+      s.emailNotSent.slice(0,10).map(function(o){return "<li>"+esc(String(o.created_at||"").slice(0,10))+
+        " — "+esc(o.contact_name)+" ("+esc(o.city)+")</li>";}).join("")+"</ul>"
+      :'<p class="note">All order emails sent.</p>')+"</div>";
+  document.getElementById("perfBody").innerHTML=
+    (s.totalOrders===0?'<p class="note"><b>No orders yet.</b> Performance will appear here after the first booking.</p>':"")+
+    '<div class="kpis">'+kpis+"</div>"+
+    '<p class="note">* Revenue excludes cancelled orders. Based on the latest 500 orders loaded.'+
+    (s.testExcluded?" "+s.testExcluded+" test order(s) excluded from these numbers.":"")+"</p>"+
+    "<h3 style='margin-top:18px;color:#0b3d91'>Orders per day — last 14 days</h3>"+
+    '<div class="chart">'+chart+"</div>"+
+    '<div class="perfGrid">'+breakdownTable("By status",s.byStatus,false)+
+    breakdownTable("By size",s.bySize,true)+breakdownTable("Top cities",topCities,true)+
+    emailHtml+"</div>";
+}
+var currentView="orders";
+function showView(name,push){
+  currentView=name;
+  document.getElementById("ordersView").style.display=name==="orders"?"block":"none";
+  document.getElementById("perfView").style.display=name==="performance"?"block":"none";
+  document.getElementById("tabOrders").className="small"+(name==="orders"?" active":"");
+  document.getElementById("tabPerf").className="small"+(name==="performance"?" active":"");
+  if(name==="performance"){
+    renderPerformance();
+    if(push!==false&&window.history&&history.pushState)
+      history.pushState({performance:true},"","#performance");
+  }
+  window.scrollTo({top:0});
+}
 function backToList(){
   selected=null;
   document.getElementById("detail").style.display="none";
@@ -120,6 +239,12 @@ function logout(){
   document.getElementById("pw").value="";
   document.getElementById("ordersBody").innerHTML="";
   document.getElementById("detailTable").innerHTML="";
+  document.getElementById("perfBody").innerHTML="";
+  document.getElementById("perfView").style.display="none";
+  document.getElementById("ordersView").style.display="block";
+  document.getElementById("tabOrders").className="small active";
+  document.getElementById("tabPerf").className="small";
+  currentView="orders";
   document.getElementById("detail").style.display="none";
   document.getElementById("panel").style.display="none";
   document.getElementById("logoutBtn").style.display="none";
@@ -153,7 +278,7 @@ function showDetail(o,push){
 function loadOrders(){
   return api({action:"list"}).then(function(r){
     if(r.status!==200)throw new Error(r.body.error||"load failed");
-    orders=r.body.orders||[];renderList();
+    orders=r.body.orders||[];renderList();if(currentView==="performance")renderPerformance();
   });
 }
 document.getElementById("loginBtn").onclick=function(){
@@ -176,7 +301,15 @@ document.getElementById("backBtn").onclick=function(){
 };
 window.addEventListener("popstate",function(){
   if(selected)backToList();
+  else if(currentView==="performance")showView("orders",false);
 });
+document.getElementById("tabOrders").onclick=function(){
+  if(window.history&&history.state&&history.state.performance)history.back();
+  else showView("orders",false);};
+document.getElementById("tabPerf").onclick=function(){showView("performance");};
+document.getElementById("perfBackBtn").onclick=function(){
+  if(window.history&&history.state&&history.state.performance)history.back();
+  else showView("orders",false);};
 document.getElementById("refreshBtn").onclick=function(){
   loadOrders().catch(function(e){
     document.getElementById("listErr").textContent="Refresh failed: "+e.message;});};
@@ -185,7 +318,7 @@ document.getElementById("saveStatusBtn").onclick=function(){
   var status=document.getElementById("statusSel").value;
   api({action:"updateStatus",id:selected.id,status:status}).then(function(r){
     if(r.status!==200)throw new Error(r.body.error||"update failed");
-    selected.status=status;renderList();showDetail(selected,false);
+    selected.status=status;renderList();showDetail(selected,false);if(currentView==="performance")renderPerformance();
   }).catch(function(e){
     document.getElementById("detailErr").textContent="Update failed: "+e.message;});
 };

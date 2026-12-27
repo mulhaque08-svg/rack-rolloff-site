@@ -37,7 +37,10 @@
 <body>
 <header>
   <h1>Rack <span>Roll Off</span> — Orders Admin</h1>
-  <span class="muted" id="count"></span>
+  <span style="display:flex;align-items:center;gap:14px">
+    <span class="muted" id="count"></span>
+    <button class="small" id="logoutBtn" style="display:none;background:#b00020">Logout</button>
+  </span>
 </header>
 <div class="wrap">
   <div class="card login" id="loginCard">
@@ -64,7 +67,10 @@
     </div>
 
     <div class="card" id="detail">
-      <h2>Order Detail</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <h2>Order Detail</h2>
+        <button class="small" id="backBtn">&#8592; Back to Orders</button>
+      </div>
       <table id="detailTable" style="margin-top:12px"></table>
       <div class="row">
         <div>
@@ -103,8 +109,31 @@ function renderList(){
   Array.prototype.forEach.call(document.querySelectorAll("tr.order"),function(tr){
     tr.onclick=function(){showDetail(orders[Number(tr.dataset.i)]);};});
 }
-function showDetail(o){
+function backToList(){
+  selected=null;
+  document.getElementById("detail").style.display="none";
+  document.getElementById("detailErr").textContent="";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function logout(){
+  adminPassword="";orders=[];selected=null;
+  document.getElementById("pw").value="";
+  document.getElementById("ordersBody").innerHTML="";
+  document.getElementById("detailTable").innerHTML="";
+  document.getElementById("detail").style.display="none";
+  document.getElementById("panel").style.display="none";
+  document.getElementById("logoutBtn").style.display="none";
+  document.getElementById("count").textContent="";
+  document.getElementById("loginErr").textContent="";
+  document.getElementById("listErr").textContent="";
+  document.getElementById("loginCard").style.display="block";
+  if(window.history&&history.replaceState)history.replaceState(null,"",location.pathname);
+  window.scrollTo({top:0});
+}
+function showDetail(o,push){
   selected=o;
+  if(push!==false&&window.history&&history.pushState)
+    history.pushState({orderDetail:true},"","#order");
   var rows=[["Status",o.status],["Order date",String(o.created_at||"").replace("T"," ").slice(0,19)],
     ["Size",o.size+(o.dimensions?" ("+o.dimensions+")":"")],["Waste type",o.waste],
     ["Rental days",o.rental_days],["Total paid","$"+Number(o.total).toFixed(2)],
@@ -133,12 +162,21 @@ document.getElementById("loginBtn").onclick=function(){
   loadOrders().then(function(){
     document.getElementById("loginCard").style.display="none";
     document.getElementById("panel").style.display="block";
+    document.getElementById("logoutBtn").style.display="inline-block";
   }).catch(function(e){
     err.textContent = (e.message==="unauthorized") ? "Wrong password." : "Could not load orders: "+e.message;
   });
 };
 document.getElementById("pw").addEventListener("keydown",function(e){
   if(e.key==="Enter")document.getElementById("loginBtn").click();});
+document.getElementById("logoutBtn").onclick=logout;
+document.getElementById("backBtn").onclick=function(){
+  if(window.history&&history.state&&history.state.orderDetail)history.back();
+  else backToList();
+};
+window.addEventListener("popstate",function(){
+  if(selected)backToList();
+});
 document.getElementById("refreshBtn").onclick=function(){
   loadOrders().catch(function(e){
     document.getElementById("listErr").textContent="Refresh failed: "+e.message;});};
@@ -147,7 +185,7 @@ document.getElementById("saveStatusBtn").onclick=function(){
   var status=document.getElementById("statusSel").value;
   api({action:"updateStatus",id:selected.id,status:status}).then(function(r){
     if(r.status!==200)throw new Error(r.body.error||"update failed");
-    selected.status=status;renderList();showDetail(selected);
+    selected.status=status;renderList();showDetail(selected,false);
   }).catch(function(e){
     document.getElementById("detailErr").textContent="Update failed: "+e.message;});
 };

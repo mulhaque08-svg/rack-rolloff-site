@@ -127,7 +127,7 @@
       }
       var deliveryDate = document.getElementById("bk-date").value;
       // Add "2026-12-25" and/or "2027-01-01" here only if holiday delivery is closed.
-      var blockedDeliveryDates = [];
+      var blockedDeliveryDates = ["2027-01-01"];
       var todayChicago = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
       if (!deliveryDate) {
         err.textContent = "Please choose a delivery date.";
